@@ -308,6 +308,8 @@ The QLoRA prototype supports response generation for **15 selected banking inten
 ![MCP](https://img.shields.io/badge/-MCP-000000?style=flat-square&logo=modelcontextprotocol&logoColor=white)
 ![Ollama](https://img.shields.io/badge/-Ollama-000000?style=flat-square&logo=ollama&logoColor=white)
 ![Llama 3.1](https://img.shields.io/badge/-Llama%203.1-0866FF?style=flat-square&logo=meta&logoColor=white)
+![Docker](https://img.shields.io/badge/-Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![AWS EC2](https://img.shields.io/badge/-AWS%20EC2-FF9900?style=flat-square)
 
 ---
 
@@ -319,10 +321,13 @@ banking-support-ai/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
+├── requirements.txt
+├── Dockerfile
+├── .dockerignore
 │
 ├── Banking_Support_AI_Final.ipynb
 ├── Banking_Support_RAG.ipynb
-├── Banking_77_notebook
+├── banking_77_notebook.ipynb
 │
 ├── app.py
 ├── rag_app.py
@@ -402,6 +407,27 @@ The MCP server is launched by the agent through the configured stdio connection.
 
 ---
 
+## ☁️ Deployment (AWS EC2 + Docker)
+
+The agent app is containerised with Docker and deployed on an AWS EC2 instance (Ubuntu 24.04).
+
+| Item | Detail |
+|---|---|
+| Server | EC2 (2 GB RAM + 2 GB swap, 30 GB disk) |
+| Packaging | Docker (`Dockerfile` in the repo root) |
+| Serving | Streamlit on port 8501 |
+| Mode | Knowledge-base mode (no Ollama on the server) |
+
+```bash
+sudo docker build -t banking-ai .
+sudo docker run -d --restart unless-stopped -p 8501:8501 --name banking banking-ai
+```
+
+The fine-tuned BERT folder `banking77-bert-final/` must be in the project folder before building. It is not stored in the repository because of its size.
+
+The cloud server has no Ollama, so the LLM reply is empty and the output guardrail falls back to the retrieved knowledge-base text. The Llama 3.1 mode runs locally. The server is stopped when not in use, so there is no permanent public link.
+
+
 ## ⚠️ Limitations
 
 This is a **prototype banking-support system**, not a production banking application.
@@ -413,7 +439,7 @@ This is a **prototype banking-support system**, not a production banking applica
 - The Ollama generator was tested locally and may have different performance on other hardware.
 - The current agent handles one customer question at a time and does not implement multi-turn conversation memory.
 - Production use would require authentication, authorisation, secure data handling, comprehensive evaluation, monitoring, and human-review workflows.
-
+- The cloud demo runs without a local LLM, so replies there come from the knowledge base; the full LLM mode runs locally with Ollama.
 ---
 
 ## 🔮 Future Improvements
@@ -426,7 +452,7 @@ This is a **prototype banking-support system**, not a production banking applica
 - Integration with authorised banking APIs
 - Human-in-the-loop approval workflows
 - Multi-agent collaboration where appropriate
-- Cloud deployment and production monitoring
+- Production monitoring and a permanent hosted demo
 
 ---
 
