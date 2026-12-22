@@ -1,0 +1,9 @@
+.git
+__pycache__
+.ipynb_checkpoints
+*.ipynb
+*.png
+Streamlit Screenshots
+banking-support-qlora-final
+rag_app.py
+app.py
